@@ -436,22 +436,6 @@
     return el;
   }
 
-  // --- telefone (corr. 30/11/2026) -------------------------------------------
-  // Antes: aceitava 10 ou 11 dígitos quaisquer e o envio fazia '+55' + dígitos.
-  // Quem chegava com o 55 do país no campo virava +55 55 DDD + 7 dígitos.
-  // Agora: tira o 55 do país, exige DDD que existe e celular com 9 na frente.
-  var DDDS = [11,12,13,14,15,16,17,18,19,21,22,24,27,28,31,32,33,34,35,37,38,
-    41,42,43,44,45,46,47,48,49,51,53,54,55,61,62,63,64,65,66,67,68,69,
-    71,73,74,75,77,79,81,82,83,84,85,86,87,88,89,91,92,93,94,95,96,97,98,99];
-  function normalizaTel(v) {
-    var d = String(v || '').replace(/\D/g, '');
-    while (d.length > 11 && d.slice(0, 2) === '55') d = d.slice(2);
-    return d;
-  }
-  function celularValido(d) {
-    return /^\d{2}9\d{8}$/.test(d) && DDDS.indexOf(+d.slice(0, 2)) !== -1;
-  }
-
   function marca(campo, mensagem) {
     var el = erroDoCampo(campo);
     if (mensagem) {
@@ -485,8 +469,9 @@
       marca(email, 'Confira o e-mail.');
       falhas.push('email');
     }
-    if (!celularValido(normalizaTel(tel.value))) {
-      marca(tel, 'Confira o DDD e o celular (DDD + 9 dígitos, começando com 9).');
+    var digitos = tel.value.replace(/\D/g, '');
+    if (digitos.length < 10 || digitos.length > 11) {
+      marca(tel, 'Informe DDD + número.');
       falhas.push('telefone');
     }
     if (!consent.checked) {
@@ -558,7 +543,7 @@
     avisoGeral('');
 
     var eventId = idEvento();
-    var digitos = normalizaTel(form.querySelector('#f-tel').value);
+    var digitos = form.querySelector('#f-tel').value.replace(/\D/g, '');
 
     var corpo = {
       tag: CONFIG.tag,
