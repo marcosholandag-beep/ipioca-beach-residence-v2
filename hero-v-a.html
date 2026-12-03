@@ -2746,7 +2746,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="form-field">
         <label for="f-tel">WhatsApp / celular</label>
-        <input id="f-tel" name="telefone" type="tel" placeholder="(DDD) 9XXXX-XXXX" required>
+        <input id="f-tel" name="telefone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(DDD) 9XXXX-XXXX" required>
       </div>
       <label class="form-check">
         <input type="checkbox" name="parceiro" value="sim">
@@ -2974,10 +2974,15 @@ document.querySelectorAll('[data-carousel]').forEach(car => {
   reset();
 });
 
-// Máscara simples de telefone
+// Máscara de telefone. Se vier com o 55 do país (autopreenchimento do
+// navegador, colar "+55 82 9...", ou a pessoa digitar 55 antes do DDD),
+// tira o 55 antes de cortar em 11 dígitos. Antes cortava primeiro, e o número
+// ia para o Kommo como +55 55 DDD + 7 dígitos (corr. 30/11/2026).
 const telInput = document.getElementById('f-tel');
 telInput.addEventListener('input', (e) => {
-  let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+  let v = e.target.value.replace(/\D/g, '');
+  while (v.length > 11 && v.slice(0, 2) === '55') v = v.slice(2);
+  v = v.slice(0, 11);
   if (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
   else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
   e.target.value = v;
@@ -3081,7 +3086,7 @@ telInput.addEventListener('input', (e) => {
   }
 })();
 </script>
-<script src="assets/js/traqueamento.js" defer></script>
+<script src="assets/js/traqueamento.js?v=20261130" defer></script>
 
 </body>
 </html>
